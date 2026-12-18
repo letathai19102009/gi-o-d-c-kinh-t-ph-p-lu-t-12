@@ -1,0 +1,435 @@
+import os
+
+html_content = r"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Cuối Kỳ I - GDKT&PL 12 (Bài 4, 5, 6)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 6px; color: #0f172a; }
+    .subtitle { font-size: 0.92rem; color: var(--muted); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #0f172a;
+    }
+    .q-context {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .options { display: grid; gap: 8px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover { background: #f1f5f9; }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+    .tf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .tf-text { flex: 1; min-width: 220px; font-size: 0.94rem; }
+    .tf-actions { display: flex; gap: 6px; }
+    .tf-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tf-btn.selected { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+    .tf-btn.correct { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .tf-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
+    .footer-actions {
+      position: sticky;
+      bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #f8fafc; color: var(--text); border: 1px solid var(--border); }
+    .result-badge { font-weight: 700; color: #0f172a; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ôn Tập Cuối Học Kỳ I – Lớp 12 (Bài 4, 5, 6)</h1>
+      <div class="subtitle">Gồm 36 câu trắc nghiệm và 12 câu Đúng/Sai (đã bổ sung Câu 11 ý c, d và Câu 12).</div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="all">Tất cả (48 câu)</button>
+        <button class="tab-btn" data-tab="mcq">Phần A: Trắc nghiệm (36)</button>
+        <button class="tab-btn" data-tab="tf">Phần B: Đúng / Sai (12)</button>
+      </div>
+    </header>
+
+    <div class="stats-bar">
+      <span id="progressText">Đã làm: 0 / 84 ý</span>
+      <span id="scoreText" class="result-badge"></span>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="footer-actions">
+      <div>
+        <button class="btn btn-primary" id="submitBtn">Chấm điểm</button>
+        <button class="btn btn-outline" id="resetBtn">Làm lại</button>
+      </div>
+      <div id="summaryMsg" class="subtitle">Chế độ luyện tập – tự động lưu</div>
+    </div>
+  </div>
+
+  <script>
+    const mcqData = [
+      { id: 1, q: "Hệ thống chính sách an sinh xã hội ở Việt Nam hiện nay KHÔNG bao gồm chính sách nào?", opts: ["A. Chính sách về ngân sách nhà nước và thuế.", "B. Chính sách việc làm, thu nhập và giảm nghèo.", "C. Chính sách bảo hiểm xã hội.", "D. Chính sách trợ giúp xã hội."], ans: 0 },
+      { id: 2, q: "Ông T vay 20 triệu đồng từ Ngân hàng Chính sách xã hội để mua bò giống, sau 7 năm tăng lên 10 con, cải thiện đời sống. Thông tin đề cập đến chính sách nào?", opts: ["A. Chính sách việc làm, thu nhập và giảm nghèo.", "B. Chính sách bảo hiểm xã hội.", "C. Chính sách trợ giúp xã hội.", "D. Chính sách về dịch vụ xã hội cơ bản."], ans: 0 },
+      { id: 3, q: "Quỹ Bảo trợ trẻ em hỗ trợ trẻ mồ côi do Covid-19 và trẻ sơ sinh có mẹ nhiễm Covid-19. Đây là nội dung của chính sách nào?", opts: ["A. Chính sách việc làm, thu nhập và giảm nghèo.", "B. Chính sách bảo hiểm xã hội.", "C. Chính sách trợ giúp xã hội.", "D. Chính sách về dịch vụ xã hội cơ bản."], ans: 2 },
+      { id: 4, q: "Quy định học sinh tiểu học trường công lập không phải đóng học phí thể hiện nội dung chính sách an sinh xã hội nào?", opts: ["A. Chính sách việc làm, thu nhập và giảm nghèo.", "B. Chính sách bảo hiểm xã hội.", "C. Chính sách trợ giúp xã hội.", "D. Chính sách về dịch vụ xã hội cơ bản."], ans: 3 },
+      { id: 5, q: "Đối với sự phát triển kinh tế - xã hội, việc thực hiện tốt chính sách an sinh xã hội sẽ góp phần:", opts: ["A. thúc đẩy sự phân hóa giàu nghèo.", "B. thúc đẩy phát triển kinh tế - xã hội.", "C. thúc đẩy tình trạng thất nghiệp.", "D. thúc đẩy tình trạng lạm phát."], ans: 1 },
+      { id: 6, q: "Một trong những mục tiêu của chính sách trợ giúp xã hội là giúp các đối tượng yếu thế có thể:", opts: ["A. ổn định cuộc sống.", "B. mặc cảm và tự ti.", "C. từ bỏ cuộc sống.", "D. gia tăng giàu nghèo."], ans: 0 },
+      { id: 7, q: "Một trong những chính sách dịch vụ xã hội cơ bản ở nước ta hiện nay là dịch vụ:", opts: ["A. thu đổi ngoại tệ.", "B. hỗ trợ pháp lý.", "C. giáo dục tối thiểu.", "D. hỗ trợ việc làm."], ans: 2 },
+      { id: 8, q: "Đối với mỗi quốc gia, an sinh xã hội là một trong những tiêu chí đánh giá sự:", opts: ["A. bất công xã hội.", "B. vi phạm dân quyền.", "C. phát triển văn hóa.", "D. tiến bộ xã hội."], ans: 3 },
+      { id: 9, q: "Nội dung nào dưới đây KHÔNG thuộc chính sách an sinh xã hội về bảo hiểm ở nước ta?", opts: ["A. Trợ cấp tai nạn lao động.", "B. Trợ cấp xóa nhà tạm.", "C. Trợ cấp ốm đau.", "D. Trợ cấp thai sản."], ans: 1 },
+      { id: 10, q: "Vai trò của an sinh xã hội là góp phần giúp đối tượng nào giảm thiểu rủi ro và ổn định cuộc sống?", opts: ["A. Đối tượng thu nhập cao.", "B. Đối tượng có lương hưu.", "C. Đối tượng là nam giới.", "D. Đối tượng yếu thế."], ans: 3 },
+      { id: 11, q: "Tỉnh M giảm tỉ lệ thất nghiệp thành thị từ 5,2% xuống 4,54%. Điều này phản ánh hiệu quả của chính sách nào?", opts: ["A. Chính sách bảo hiểm.", "B. Chính sách giảm nghèo.", "C. Chính sách việc làm.", "D. Chính sách thu nhập."], ans: 2 },
+      { id: 12, q: "Chính sách nào tỉnh M triển khai giúp các hộ nghèo vươn lên, giảm từ 38.085 hộ xuống 18.048 hộ?", opts: ["A. Chính sách dịch vụ xã hội.", "B. Chính sách xóa đói, giảm nghèo.", "C. Chính sách trợ giúp xã hội.", "D. Chính sách bảo hiểm xã hội."], ans: 1 },
+      { id: 13, q: "Xác định kinh doanh mặt hàng gì, khách hàng là ai, nhu cầu gì thuộc bước nào của lập kế hoạch kinh doanh?", opts: ["A. Xác định mục tiêu kinh doanh.", "B. Xác định chiến lược kinh doanh.", "C. Xác định ý tưởng kinh doanh.", "D. Xác định điều kiện thực hiện."], ans: 2 },
+      { id: 14, q: "Để quá trình kinh doanh hiệu quả, kế hoạch kinh doanh cần xác định được:", opts: ["A. số thuế phải đóng.", "B. ý tưởng kinh doanh.", "C. số tiền sẽ thu lợi.", "D. thời gian thành công."], ans: 1 },
+      { id: 15, q: "Chủ thể đặt ra những kế hoạch và mục tiêu cụ thể sẽ đạt được khi kinh doanh là thực hiện nội dung nào?", opts: ["A. Xác định điều kiện thực hiện.", "B. Xác định ý tưởng kinh doanh.", "C. Xác định chiến lược kinh doanh.", "D. Xác định mục tiêu kinh doanh."], ans: 3 },
+      { id: 16, q: "Hướng tới hành động rõ ràng, cụ thể, phù hợp điều kiện, khả thi và kết quả thực nằm ở bước nào?", opts: ["A. Bước 1: Xác định ý tưởng kinh doanh.", "B. Bước 2: Xác định mục tiêu kinh doanh.", "C. Bước 3: Phân tích điều kiện thực hiện.", "D. Bước 5: Đánh giá cơ hội, rủi ro."], ans: 1 },
+      { id: 17, q: "Bản tóm tắt kế hoạch kinh doanh KHÔNG bao gồm nội dung nào?", opts: ["A. Xác định định hướng kinh doanh.", "B. Xác định mục tiêu kinh doanh.", "C. Xác định chiến lược kinh doanh.", "D. Xác định thời điểm thành công."], ans: 3 },
+      { id: 18, q: "Chị Q mở shop quần áo và mặc định khách sẽ thích phong cách của mình. Chị đã bỏ qua bước nào?", opts: ["A. Xác định ý tưởng kinh doanh.", "B. Phân tích rủi ro tiềm ẩn.", "C. Phân tích điều kiện thực hiện ý tưởng kinh doanh.", "D. Xác định kế hoạch tài chính."], ans: 2 },
+      { id: 19, q: "Anh Q đặt mục tiêu phục vụ 100 người/ngày, doanh thu 180 triệu/tháng, 3 tháng hồi vốn. Đây là mục tiêu gì?", opts: ["A. Đối tác.", "B. Thị trường.", "C. Sản phẩm.", "D. Tài chính."], ans: 3 },
+      { id: 20, q: "Công ty A mở rộng sang tỉnh B vì thấy nhu cầu gỗ nhân tạo tăng cao do nhiều khu công nghiệp sắp mở. Đây là phân tích yếu tố nào?", opts: ["A. Sản phẩm.", "B. Thị trường.", "C. Tài chính.", "D. Khách hàng."], ans: 1 },
+      { id: 21, q: "Khi lập kế hoạch kinh doanh, các chủ thể cần thực hiện bước nào dưới đây?", opts: ["A. Xác định thời gian khai trương.", "B. Xác định mục tiêu làm từ thiện.", "C. Xác định mục tiêu kinh doanh.", "D. Xác định thời gian đóng cửa."], ans: 2 },
+      { id: 22, q: "Nội dung “Xác định điểm mạnh – điểm yếu – cơ hội – thách thức” thuộc bước nào?", opts: ["A. Bước 1", "B. Bước 2", "C. Bước 3", "D. Bước 5"], ans: 2 },
+      { id: 23, q: "Bước nào giúp chủ thể kinh doanh hình dung được cách thực hiện mục tiêu?", opts: ["A. Bước 1", "B. Bước 3", "C. Bước 4", "D. Bước 5"], ans: 2 },
+      { id: 24, q: "Anh H đánh giá thuận lợi và khó khăn khi lập kế hoạch kinh doanh mỹ phẩm thiên nhiên. Anh đang thực hiện bước nào?", opts: ["A. Xác định ý tưởng kinh doanh.", "B. Xác định mục tiêu kinh doanh.", "C. Phân tích điều kiện thực hiện kinh doanh.", "D. Phân tích rủi ro và biện pháp xử lý."], ans: 2 },
+      { id: 25, q: "Nội dung nào thể hiện trách nhiệm pháp lý của doanh nghiệp?", opts: ["A. Nâng cao đời sống vật chất nhân dân.", "B. Thực hiện chính sách giảm nghèo.", "C. Nộp thuế đầy đủ theo quy định.", "D. Thực hiện chính sách an sinh xã hội."], ans: 2 },
+      { id: 26, q: "Trách nhiệm xã hội của doanh nghiệp bao gồm mấy hình thức?", opts: ["A. 2", "B. 3", "C. 4", "D. 5"], ans: 2 },
+      { id: 27, q: "Doanh nghiệp tuân thủ pháp luật về môi trường là thực hiện hình thức trách nhiệm xã hội nào?", opts: ["A. Trách nhiệm kinh tế.", "B. Trách nhiệm pháp lý.", "C. Trách nhiệm kinh doanh.", "D. Trách nhiệm từ thiện."], ans: 1 },
+      { id: 28, q: "Nội dung nào KHÔNG thể hiện ý nghĩa của trách nhiệm xã hội đối với xã hội?", opts: ["A. Giúp ổn định cuộc sống cộng đồng.", "B. Tăng lợi thế cạnh tranh cho doanh nghiệp.", "C. Góp phần bảo vệ môi trường sống.", "D. Hỗ trợ giải quyết khó khăn cộng đồng."], ans: 1 },
+      { id: 29, q: "Việc làm nào thể hiện trách nhiệm nhân văn của doanh nghiệp?", opts: ["A. Từ chối bảo vệ người tiêu dùng.", "B. Ủng hộ quỹ nhân đạo.", "C. Chấp hành bảo vệ môi trường.", "D. Tuân thủ nghĩa vụ thuế."], ans: 1 },
+      { id: 30, q: "Doanh nghiệp HD trích quỹ ủng hộ quỹ vắc-xin phòng chống Covid-19 là thực hiện hình thức trách nhiệm nào?", opts: ["A. Trách nhiệm nhân văn.", "B. Trách nhiệm đạo đức.", "C. Trách nhiệm pháp lý.", "D. Trách nhiệm kinh tế."], ans: 0 },
+      { id: 31, q: "Trách nhiệm xã hội của doanh nghiệp là toàn bộ trách nhiệm bắt buộc và tự nguyện thực hiện đối với:", opts: ["A. cá nhân.", "B. gia đình.", "C. xã hội.", "D. địa phương."], ans: 2 },
+      { id: 32, q: "Trách nhiệm xã hội của doanh nghiệp bao gồm trách nhiệm:", opts: ["A. tự nguyện và tự giác.", "B. tự nguyện và bắt buộc.", "C. bắt buộc và tự giác.", "D. bắt buộc và cưỡng chế."], ans: 1 },
+      { id: 33, q: "Nội dung nào thể hiện ý nghĩa của trách nhiệm xã hội của doanh nghiệp đối với xã hội?", opts: ["A. Nâng cao chất lượng sản phẩm của mình.", "B. Góp phần thúc đẩy phát triển bền vững đất nước.", "C. Tăng lợi thế cạnh tranh cho doanh nghiệp.", "D. Giảm chi phí, tăng năng suất lao động."], ans: 1 },
+      { id: 34, q: "Chăm lo đời sống vật chất và tinh thần cho đội ngũ lao động trong công ty thuộc loại trách nhiệm nào?", opts: ["A. Trách nhiệm pháp lý", "B. Trách nhiệm nhân văn", "C. Trách nhiệm kinh tế", "D. Trách nhiệm đạo đức"], ans: 3 },
+      { id: 35, q: "Trong báo cáo của công ty A, hành vi nào thuộc trách nhiệm kinh tế?", opts: ["A. Đánh giá tác động môi trường theo luật.", "B. Hỗ trợ khám bệnh cho trẻ em địa phương.", "C. Minh bạch thông tin sản phẩm và đảm bảo an toàn thực phẩm.", "D. Đóng góp chương trình y tế cộng đồng."], ans: 2 },
+      { id: 36, q: "Hành động “đảm bảo sản phẩm đúng chất lượng, minh bạch thông tin” thuộc loại trách nhiệm nào?", opts: ["A. Trách nhiệm nhân văn", "B. Trách nhiệm pháp lý", "C. Trách nhiệm kinh tế", "D. Trách nhiệm cộng đồng"], ans: 2 }
+    ];
+
+    const tfData = [
+      { id: 1, ctx: "Nhà nước dành 21% ngân sách cho phúc lợi xã hội; hỗ trợ hơn 14,4 triệu người trong đại dịch Covid-19 với kinh phí hơn 33.000 tỷ đồng; hằng năm dành hơn 32.000 tỷ đồng ưu đãi người có công và thân nhân.", items: [
+        { k: "a", t: "Việc hỗ trợ kinh phí với người có công và thân nhân là thực hiện chính sách trợ giúp xã hội.", ans: true },
+        { k: "b", t: "Tăng trưởng kinh tế đóng vai trò quan trọng trong việc thực hiện chính sách an sinh xã hội.", ans: true },
+        { k: "c", t: "Việt Nam vừa chú trọng phát triển kinh tế vừa quan tâm thực hiện chính sách an sinh xã hội.", ans: true },
+        { k: "d", t: "Ngân sách nhà nước là nguồn lực duy nhất để thực hiện các chính sách an sinh.", ans: false }
+      ]},
+      { id: 2, ctx: "Điều 34 Hiến pháp 2013 quy định công dân có quyền được bảo đảm an sinh xã hội; Nhà nước mở rộng trợ cấp xã hội, BHXH, BHTN, BHYT và kết nối khám chữa bệnh trực tuyến đến 1.591 cơ sở y tế.", items: [
+        { k: "a", t: "An sinh xã hội là chính sách chỉ dành cho người có hoàn cảnh khó khăn, gặp rủi ro.", ans: false },
+        { k: "b", t: "Hệ thống an sinh dựa trên: việc làm, thu nhập và giảm nghèo; BHXH; trợ giúp xã hội và dịch vụ xã hội cơ bản.", ans: true },
+        { k: "c", t: "Chính sách an sinh xã hội nhằm đảm bảo an toàn thu nhập và cuộc sống của các thành viên trong xã hội.", ans: true },
+        { k: "d", t: "An sinh xã hội tạo lưới an toàn nhiều tầng, nhiều lớp cho mọi thành viên xã hội khi giảm/mất thu nhập hoặc gặp rủi ro.", ans: true }
+      ]},
+      { id: 3, ctx: "Nhà nước phổ cập giáo dục, hỗ trợ học sinh nghèo/dân tộc thiểu số; phát triển hệ thống khám chữa bệnh, BHYT, y tế dự phòng; ưu tiên trẻ dưới 6 tuổi, người trên 80 tuổi, người nghèo và đối tượng yếu thế.", items: [
+        { k: "a", t: "Phát triển hệ thống y tế dự phòng là phù hợp với chính sách bảo hiểm xã hội trong hệ thống an sinh.", ans: false },
+        { k: "b", t: "Chính sách ưu tiên cho trẻ dưới 6 tuổi, người từ 80 tuổi trở lên, người nghèo và yếu thế là chính sách trợ giúp xã hội.", ans: true },
+        { k: "c", t: "Hoàn thiện chính sách khám chữa bệnh để đảm bảo dịch vụ y tế tối thiểu là phù hợp chính sách an sinh xã hội.", ans: true },
+        { k: "d", t: "Phổ cập giáo dục và hỗ trợ giáo dục là một trong những dịch vụ xã hội tối thiểu ở nước ta.", ans: true }
+      ]},
+      { id: 4, ctx: "Chị D tốt nghiệp công nghệ sinh học, tận dụng nhà gần trường đại học và đất lớn để kinh doanh cây cảnh mini, đặt mục tiêu 2 năm lập doanh nghiệp; do mới làm thiếu kinh nghiệm nên cây bị sâu bệnh, lợi nhuận chưa cao, sau đó chị mở rộng sản xuất và truyền thông.", items: [
+        { k: "a", t: "Chị D đã biết dựa vào lợi thế nội tại của mình để xác định ý tưởng kinh doanh.", ans: true },
+        { k: "b", t: "Việc đặt mục tiêu sau hai năm sẽ thành lập doanh nghiệp là không hợp lý.", ans: false },
+        { k: "c", t: "Chị D chưa biết phân tích các điều kiện về thị trường và tài chính khi thực hiện ý tưởng.", ans: false },
+        { k: "d", t: "Việc lập kế hoạch kinh doanh đã giúp chị D phát huy tốt các lợi thế của mình.", ans: true }
+      ]},
+      { id: 5, ctx: "Anh H lập chuỗi cửa hàng thực phẩm sạch ở huyện X, tìm hiểu nhu cầu thị trường, dự liệu rủi ro qua tư vấn bạn bè, lập kế hoạch bán hàng – tiếp thị – quảng cáo và cam kết chất lượng cao.", items: [
+        { k: "a", t: "Anh H chưa biết phân tích các điều kiện thực hiện ý tưởng kinh doanh.", ans: false },
+        { k: "b", t: "Giữa việc xác định mục tiêu và ý tưởng kinh doanh chưa có sự thống nhất.", ans: false },
+        { k: "c", t: "Anh H đã biết đánh giá cơ hội, rủi ro và có biện pháp xử lý.", ans: true },
+        { k: "d", t: "Anh H đã biết xác định chiến lược kinh doanh.", ans: true }
+      ]},
+      { id: 6, ctx: "Ông M học chế tạo ô tô, làm ở nhà máy sửa chữa, sau 5 năm mở cơ sở sửa chữa rồi phát triển thành công ty lắp ráp ô tô thương hiệu Việt, chủ động học quản trị và xây dựng văn hóa công ty.", items: [
+        { k: "a", t: "Ông M luôn thống nhất mục tiêu và ý tưởng kinh doanh nên đã thành công.", ans: true },
+        { k: "b", t: "Việc ông M khởi nghiệp từ nghề sửa chữa lắp ráp ô tô là giai đoạn ông thực hiện mục tiêu kinh doanh.", ans: true },
+        { k: "c", t: "Ông đã phân tích sai yếu tố thị trường và yếu tố khách hàng khi thực hiện ý tưởng.", ans: false },
+        { k: "d", t: "Ông M có sai lầm là chưa chú trọng hợp tác quốc tế về sản xuất ô tô Việt.", ans: true }
+      ]},
+      { id: 7, ctx: "Chị H đam mê thời trang, ban đầu sợ thiếu kinh nghiệm nên chủ động đọc sách, học chuyên ngành, tìm hiểu thị trường và xu hướng; sau đó mới lập kế hoạch kinh doanh và mở cửa hàng đông khách.", items: [
+        { k: "a", t: "Thành công của chị H là do có hiểu biết về thị trường thời trang và xu hướng người tiêu dùng.", ans: true },
+        { k: "b", t: "Việc không có kinh nghiệm trong lĩnh vực thời trang không ảnh hưởng đến thành công của chị H.", ans: false },
+        { k: "c", t: "Muốn thành công cần nghiên cứu thị trường kỹ lưỡng để hiểu khách hàng, đối thủ và cơ hội.", ans: true },
+        { k: "d", t: "Chị H không cần đầu tư kế hoạch marketing hoặc quảng cáo, cửa hàng sẽ tự thu hút khách.", ans: false }
+      ]},
+      { id: 8, ctx: "Công ty cổ phần B sản xuất đồ chơi trẻ em, chấp hành pháp luật môi trường, đầu tư hệ thống xử lý nước thải, đảm bảo an toàn cho trẻ em và kê khai nộp thuế đầy đủ.", items: [
+        { k: "a", t: "Thực hiện quy định pháp luật về môi trường là thực hiện trách nhiệm pháp lý và kinh tế.", ans: false },
+        { k: "b", t: "Sản xuất đồ chơi an toàn cho trẻ em phù hợp trách nhiệm đạo đức và kinh tế.", ans: true },
+        { k: "c", t: "Thực hiện tốt nghĩa vụ nộp thuế gắn liền với trách nhiệm nhân văn của doanh nghiệp.", ans: false },
+        { k: "d", t: "Tạo sản phẩm không ảnh hưởng sức khỏe trẻ em thể hiện trách nhiệm thúc đẩy phát triển bền vững.", ans: true }
+      ]},
+      { id: 9, ctx: "Lưu ý: Trong đề gốc không có Câu 9 phần Đúng/Sai (nhảy từ Câu 8 sang Câu 10).", items: [] },
+      { id: 10, ctx: "Giám đốc S giảm chi phí bằng cách xả thải chưa xử lý, thay linh kiện rẻ hơn để tăng lợi nhuận, và ký hợp đồng thời vụ với lao động phổ thông để không phải đóng BHXH.", items: [
+        { k: "a", t: "Giám đốc S chưa thực hiện tốt trách nhiệm pháp lý và trách nhiệm đạo đức.", ans: true },
+        { k: "b", t: "Bỏ qua yếu tố môi trường và dùng linh kiện rẻ để tối ưu lợi nhuận là phù hợp trách nhiệm kinh tế.", ans: false },
+        { k: "c", t: "Ký hợp đồng thời vụ để không đóng BHXH thể hiện trách nhiệm đạo đức.", ans: false },
+        { k: "d", t: "Để xây dựng uy tín thương hiệu, ông S chỉ cần trích lợi nhuận làm từ thiện nhân đạo.", ans: false }
+      ]},
+      { id: 11, ctx: "Công ty H tạo môi trường làm việc an toàn, thân thiện; xây dựng chính sách đãi ngộ hợp lý (lương thưởng kịp thời, BHXH, thăm hỏi nhân viên và thân nhân), đảm bảo quyền lợi người lao động.", items: [
+        { k: "a", t: "Xây dựng chính sách đãi ngộ hợp lý cho nhân viên thể hiện khả năng lập kế hoạch kinh doanh.", ans: false },
+        { k: "b", t: "Thăm hỏi nhân viên và người thân thể hiện trách nhiệm pháp lý của doanh nghiệp.", ans: false },
+        { k: "c", t: "Thông qua việc xây dựng môi trường an toàn, thân thiện cho nhân viên, công ty H đã thực hiện tốt trách nhiệm kinh tế khi kinh doanh.", ans: false },
+        { k: "d", t: "Chính sách đãi ngộ hợp lý và thỏa đáng cho nhân viên vừa thể hiện chính sách an sinh xã hội vừa thể hiện trách nhiệm xã hội của doanh nghiệp.", ans: true }
+      ]},
+      { id: 12, ctx: "Công ty D chuyên sản xuất máy móc nông nghiệp. Công ty chú trọng bảo vệ môi trường, giảm chất thải (rác, khói bụi, nước xả thải, chất thải rắn); hợp tác với tổ chức bảo tồn thiên nhiên quốc tế và UBND tỉnh K để bảo tồn vùng đất ngập nước tự nhiên; xây dựng 3 công trình công cộng xanh cho cộng đồng.", items: [
+        { k: "a", t: "Biện pháp giảm chất thải, xử lý rác, khói bụi và chất thải rắn là phù hợp với trách nhiệm pháp lý mà mỗi doanh nghiệp phải thực hiện khi kinh doanh.", ans: true },
+        { k: "b", t: "Quá trình công ty hợp tác với các tổ chức bảo tồn thiên nhiên quốc tế là thể hiện hình thức hội nhập kinh tế quốc tế.", ans: false },
+        { k: "c", t: "Hoạt động hợp tác với tổ chức quốc tế và chính quyền địa phương để bảo tồn vùng đất ngập nước tự nhiên là thể hiện trách nhiệm kinh tế của doanh nghiệp.", ans: false },
+        { k: "d", t: "Việc đóng góp xây dựng các công trình công cộng cho cộng đồng là việc làm phù hợp với trách nhiệm nhân văn của doanh nghiệp.", ans: true }
+      ]}
+    ];
+
+    let state = JSON.parse(localStorage.getItem("gdktpl12_quiz_state") || "{}");
+    let currentTab = "all";
+    let graded = false;
+
+    const container = document.getElementById("quizContainer");
+    const progressText = document.getElementById("progressText");
+    const scoreText = document.getElementById("scoreText");
+
+    function saveState() {
+      localStorage.setItem("gdktpl12_quiz_state", JSON.stringify(state));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = mcqData.length + tfData.reduce((s, q) => s + q.items.length, 0);
+      const done = Object.keys(state).length;
+      progressText.textContent = `Đã làm: ${done} / ${total} ý`;
+    }
+
+    function render() {
+      container.innerHTML = "";
+      if (currentTab === "all" || currentTab === "mcq") {
+        mcqData.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "q-card";
+          const key = `m_${q.id}`;
+          let html = `<div class="q-title">Câu ${q.id} (Trắc nghiệm): ${q.q}</div><div class="options">`;
+          q.opts.forEach((opt, i) => {
+            let cls = "opt-btn";
+            if (!graded && state[key] === i) cls += " selected";
+            if (graded) {
+              if (i === q.ans) cls += " correct";
+              else if (state[key] === i) cls += " wrong";
+            }
+            html += `<button class="${cls}" onclick="pickMCQ(${q.id}, ${i})">${opt}</button>`;
+          });
+          html += `</div>`;
+          card.innerHTML = html;
+          container.appendChild(card);
+        });
+      }
+      if (currentTab === "all" || currentTab === "tf") {
+        tfData.forEach(q => {
+          if (q.items.length === 0) return;
+          const card = document.createElement("div");
+          card.className = "q-card";
+          let html = `<div class="q-title">Câu ${q.id} (Đúng / Sai)</div>`;
+          html += `<div class="q-context">${q.ctx}</div>`;
+          q.items.forEach(it => {
+            const key = `t_${q.id}_${it.k}`;
+            const val = state[key];
+            const dCls = (!graded && val === true) ? "selected" : (graded && it.ans === true ? "correct" : (graded && val === true ? "wrong" : ""));
+            const sCls = (!graded && val === false) ? "selected" : (graded && it.ans === false ? "correct" : (graded && val === false ? "wrong" : ""));
+            html += `
+              <div class="tf-row">
+                <div class="tf-text"><strong>${it.k})</strong> ${it.t}</div>
+                <div class="tf-actions">
+                  <button class="tf-btn ${dCls}" onclick="pickTF(${q.id}, '${it.k}', true)">Đúng</button>
+                  <button class="tf-btn ${sCls}" onclick="pickTF(${q.id}, '${it.k}', false)">Sai</button>
+                </div>
+              </div>`;
+          });
+          card.innerHTML = html;
+          container.appendChild(card);
+        });
+      }
+      updateProgress();
+    }
+
+    window.pickMCQ = (id, idx) => {
+      if (graded) return;
+      state[`m_${id}`] = idx;
+      saveState();
+      render();
+    };
+
+    window.pickTF = (id, k, val) => {
+      if (graded) return;
+      state[`t_${id}_${k}`] = val;
+      saveState();
+      render();
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      graded = true;
+      let correct = 0;
+      const total = mcqData.length + tfData.reduce((s, q) => s + q.items.length, 0);
+      mcqData.forEach(q => { if (state[`m_${q.id}`] === q.ans) correct++; });
+      tfData.forEach(q => q.items.forEach(it => { if (state[`t_${q.id}_${it.k}`] === it.ans) correct++; }));
+      scoreText.textContent = `Điểm: ${correct} / ${total} ý đúng (${Math.round(correct / total * 100)}%)`;
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      graded = false;
+      state = {};
+      localStorage.removeItem("gdktpl12_quiz_state");
+      scoreText.textContent = "";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
+"""
+
+with open("quiz_gdktpl12.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Đã tạo thành công file: quiz_gdktpl12.html")
